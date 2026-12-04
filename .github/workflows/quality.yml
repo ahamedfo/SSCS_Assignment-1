@@ -3,7 +3,7 @@ name: Python quality
 on:
   pull_request:
   push:
-    branches: [main, assignment-2]
+    branches: [main, assignment-2, assignment-4]
 
 permissions:
   contents: read
@@ -24,6 +24,7 @@ jobs:
       - run: poetry check --lock
       - run: poetry run ruff format --check .
       - run: poetry run ruff check .
-      - run: poetry run mypy main.py merkle_proof.py util.py
+      - run: poetry run mypy src/rekor_monitor_af4074 main.py
       - run: poetry run bandit -c pyproject.toml -r .
       - run: poetry run pytest
+      - run: poetry build

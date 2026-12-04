@@ -26,14 +26,14 @@ Run these checks before requesting review:
 ```sh
 poetry run ruff format --check .
 poetry run ruff check .
-poetry run mypy main.py merkle_proof.py util.py
+poetry run mypy src/rekor_monitor_af4074 main.py
 poetry run bandit -c pyproject.toml -r .
 poetry run pytest
 poetry run pre-commit run --all-files
 ```
 
 Tests must cover the behavior changed, including relevant failure paths.
-The test suite must contain at least 10 cases and achieve at least 75% statement coverage across the CLI, Merkle helpers, signature helpers, and artifact creation script.
+The test suite must contain at least 10 cases and achieve at least 75% statement coverage across the package, CLI wrapper, and artifact creation script.
 Tests use generated certificates and local HTTP stubs so normal validation does not depend on a live Rekor service.
 Keep `poetry.lock` in version control and use `poetry lock` when dependencies change.
 

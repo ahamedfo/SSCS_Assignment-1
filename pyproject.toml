@@ -1,24 +1,36 @@
-[tool.poetry]
-name = "rekor-verifier"
+[project]
+name = "rekor-monitor-af4074"
 version = "0.1.0"
 description = "Verify artifact signatures and Rekor Merkle proofs"
-authors = ["Ahamed Fofana <af4074@nyu.edu>"]
-package-mode = false
+authors = [{name = "Ahamed Fofana", email = "af4074@nyu.edu"}]
+readme = "README.md"
+requires-python = ">=3.11,<4.0"
+license-files = ["LICENSE"]
+keywords = ["rekor", "sigstore", "transparency-log", "verification"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security :: Cryptography",
+]
+dependencies = ["requests==2.34.2", "cryptography==50.0.2"]
 
-[tool.poetry.dependencies]
-python = ">=3.11,<4.0"
-requests = "2.34.2"
-cryptography = "50.0.2"
+[project.urls]
+Repository = "https://github.com/ahamedfo/SSCS_Assignment-1"
+Issues = "https://github.com/ahamedfo/SSCS_Assignment-1/issues"
 
-[tool.poetry.group.dev.dependencies]
-ruff = "*"
-mypy = "*"
-types-requests = "*"
-bandit = "*"
-pytest = "*"
-pytest-cov = "*"
-pre-commit = "*"
-radon = "*"
+[project.scripts]
+rekor-monitor = "rekor_monitor_af4074.cli:main"
+
+[build-system]
+requires = ["poetry-core>=2.5.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
 
 [tool.ruff]
 target-version = "py311"
@@ -33,15 +45,28 @@ check_untyped_defs = true
 disallow_untyped_defs = true
 
 [tool.bandit]
-exclude_dirs = [".venv", "tests", ".git"]
+exclude_dirs = [".venv", "tests", ".git", "dist", "build"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
-addopts = "--cov=main --cov=merkle_proof --cov=util --cov=scripts --cov-report=term-missing --cov-report=html --cov-fail-under=75"
+pythonpath = ["src", "."]
+addopts = "--cov=rekor_monitor_af4074 --cov=main --cov=scripts --cov-report=term-missing --cov-report=html --cov-fail-under=75"
 
 [tool.coverage.run]
 relative_files = true
 
 [tool.coverage.report]
 show_missing = true
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "mypy",
+    "types-requests",
+    "bandit",
+    "pytest",
+    "pytest-cov",
+    "pre-commit",
+    "radon",
+    "cyclonedx-bom>=9.0.2,<10.0.0",
+]

@@ -8,7 +8,20 @@ It uses the assignment's [starter code](https://github.com/stupendoussuperpowers
 The CLI and verification helpers include type annotations and automated tests.
 Assignment 1 is preserved at commit `df947b8bff383912d7c5da1b70b165af4786999f`.
 
-## Setup
+## Install the published package
+
+Requires Python 3.11 or newer.
+
+```sh
+python -m pip install rekor-monitor-af4074
+rekor-monitor --help
+```
+
+The package also supports `python -m rekor_monitor_af4074`.
+Runtime dependencies are installed by pip; development tools and tests are not included in the wheel.
+This is a course project, with the verification limitations described below.
+
+## Setup from source
 
 Requires Python 3.11 or newer, Poetry, and TruffleHog.
 Cosign is needed only when signing a new artifact.
@@ -62,8 +75,10 @@ The Merkle checks compare the supplied roots; this CLI does not verify checkpoin
 
 ## Files
 
-- `main.py`: Rekor CLI implementation.
-- `util.py` and `merkle_proof.py`: supplied signature and Merkle verification helpers.
+- `src/rekor_monitor_af4074/cli.py`: Rekor CLI implementation.
+- `src/rekor_monitor_af4074/util.py` and `src/rekor_monitor_af4074/merkle_proof.py`: supplied signature and Merkle verification helpers.
+- `main.py`: wrapper for the original source-checkout command.
+- `pyproject.toml`: package metadata, runtime dependencies, and development tools.
 - `scripts/create_artifact.py`: supplied artifact creation script.
 - `requirements.txt`: Python dependencies.
 - `artifact.md` and `artifact.bundle`: submitted artifact and Cosign bundle.
@@ -82,13 +97,13 @@ All Python dependencies, including development tools, are pinned in `poetry.lock
 ```sh
 poetry run ruff format .
 poetry run ruff check .
-poetry run mypy main.py merkle_proof.py util.py
+poetry run mypy src/rekor_monitor_af4074 main.py
 poetry run bandit -c pyproject.toml -r .
 poetry run pytest
 ```
 
 Pytest generates a terminal coverage report and `htmlcov/index.html`.
-Coverage must be at least 75% across `main.py`, `merkle_proof.py`, `util.py`, and `scripts/`.
+Coverage must be at least 75% across `src/rekor_monitor_af4074/`, `main.py`, and `scripts/`.
 The GitHub Actions workflow runs formatting, lint, type, security, and coverage checks on Python 3.11 and 3.14 for pushes and pull requests.
 Tests generate disposable keys locally and stub HTTP responses to exercise success and failure paths without a live Rekor dependency.
 The CLI subprocess tests exercise argument parsing, exit codes, and invalid inputs.
@@ -115,3 +130,10 @@ Preserve tool output from the Assignment 1 commit before applying fixes.
 Capture final formatter, linter, mypy, and Bandit output after all fixes, including partner review changes.
 Report Halstead metrics for two files before and after the partner review, and include screenshots of the secret scan, coverage, and branch rule in the submission PDF.
 The partner review and final measurements after that review remain separate from the individual setup work.
+
+## Assignment 4 release
+
+Version 0.1.0 is distributed as `rekor-monitor-af4074` on PyPI.
+The matching GitHub release contains the wheel, CycloneDX SBOM, and Cosign attestation bundle.
+Build products remain in the ignored `dist/` directory rather than Git history.
+See [docs/releasing.md](docs/releasing.md) for the build and verification commands.
