@@ -47,13 +47,14 @@ cosign attest-blob --yes --type cyclonedx \
   dist/rekor_monitor_af4074-0.1.0-py3-none-any.whl
 
 cosign verify-blob-attestation --type cyclonedx \
-  --certificate-identity af4074@nyu.edu \
-  --certificate-oidc-issuer https://accounts.google.com \
+  --certificate-identity 45969089+ahamedfo@users.noreply.github.com \
+  --certificate-oidc-issuer https://github.com/login/oauth \
   --bundle dist/rekor-monitor-af4074-0.1.0.sigstore.json \
   dist/rekor_monitor_af4074-0.1.0-py3-none-any.whl
 ```
 
-Sign in with the NYU Google account when prompted.
+Sign in with the ahamedfo GitHub account when prompted.
+The identity below is the GitHub account email recorded in this release certificate.
 The bundle contains the signed statement, certificate, and transparency log verification material.
 Verification checks the wheel digest and expected signing identity, without disabling signature or transparency log checks.
 The signed predicate must also match the published SBOM.
