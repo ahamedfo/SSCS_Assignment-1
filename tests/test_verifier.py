@@ -15,12 +15,12 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from cryptography.x509.oid import NameOID
 
-import main
-import util
-from merkle_proof import (
+from rekor_monitor_af4074 import cli as main
+from rekor_monitor_af4074 import util
+from rekor_monitor_af4074.merkle_proof import (
     DefaultHasher as H,
 )
-from merkle_proof import (
+from rekor_monitor_af4074.merkle_proof import (
     RootMismatchError,
     compute_leaf_hash,
     root_from_inclusion_proof,
@@ -535,3 +535,11 @@ def test_cli_rejects_output_without_checkpoint_action(tmp_path):
     )
     assert result.returncode == 2
     assert "--output requires --checkpoint" in result.stderr
+
+
+def test_package_module_entrypoint_help(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["rekor_monitor_af4074", "--help"])
+    with pytest.raises(SystemExit) as raised:
+        runpy.run_module("rekor_monitor_af4074", run_name="__main__")
+    assert raised.value.code == 0
+    assert "Rekor Verifier" in capsys.readouterr().out
