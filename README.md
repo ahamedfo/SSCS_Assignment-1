@@ -1,5 +1,8 @@
 # Rekor verifier
 
+[![Build status](https://github.com/ahamedfo/SSCS_Assignment-1/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ahamedfo/SSCS_Assignment-1/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ahamedfo/SSCS_Assignment-1/badge)](https://scorecard.dev/viewer/?uri=github.com/ahamedfo/SSCS_Assignment-1)
+
 Ahamed Fofana, NYU NetID af4074.
 CS-GY 9223, Fall 2026.
 
@@ -136,4 +139,18 @@ The partner review and final measurements after that review remain separate from
 Version 0.1.0 is distributed as `rekor-monitor-af4074` on PyPI.
 The matching GitHub release contains the wheel, CycloneDX SBOM, and Cosign attestation bundle.
 Build products remain in the ignored `dist/` directory rather than Git history.
-See [docs/releasing.md](docs/releasing.md) for the build and verification commands.
+See [docs/releasing.md](https://github.com/ahamedfo/SSCS_Assignment-1/blob/v0.1.0/docs/releasing.md) for the build and verification commands.
+
+## Automated checks and releases
+
+CI runs formatting, lint, type, Bandit, TruffleHog, and coverage checks on pull requests into main and pushes to main.
+Coverage reports are available as workflow artifacts.
+The checks must pass; failures stop the workflow.
+
+Pushing a version tag such as `v0.2.0` starts the CD workflow.
+The tag must match pyproject.toml, and its commit must already be on main.
+The workflow builds and tests the package, generates an SBOM from a clean installed runtime, signs an SBOM attestation using GitHub's OIDC identity, and publishes the release assets.
+The original Assignment 4 version remains available on PyPI.
+
+OpenSSF Scorecard runs on main updates and weekly, and the badge displays its latest published result.
+See [docs/automation.md](https://github.com/ahamedfo/SSCS_Assignment-1/blob/main/docs/automation.md) for workflow and verification details.

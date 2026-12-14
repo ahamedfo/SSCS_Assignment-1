@@ -1,6 +1,6 @@
 [project]
 name = "rekor-monitor-af4074"
-version = "0.1.0"
+version = "0.2.0"
 description = "Verify artifact signatures and Rekor Merkle proofs"
 authors = [{name = "Ahamed Fofana", email = "af4074@nyu.edu"}]
 readme = "README.md"
@@ -45,7 +45,7 @@ check_untyped_defs = true
 disallow_untyped_defs = true
 
 [tool.bandit]
-exclude_dirs = [".venv", "tests", ".git", "dist", "build"]
+exclude_dirs = [".venv", ".runtime", "tests", ".git", "dist", "build"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
