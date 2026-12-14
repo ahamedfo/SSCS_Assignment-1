@@ -22,3 +22,6 @@ build/
 
 # Local Poetry settings
 poetry.toml
+
+# Disposable release verification environment
+.runtime/

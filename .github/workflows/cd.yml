@@ -1,0 +1,141 @@
+name: CD
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and generate SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Check release version and source
+        id: version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          python - <<'PY'
+          import os
+          import re
+          import tomllib
+          from pathlib import Path
+
+          version = tomllib.loads(Path('pyproject.toml').read_text())['project']['version']
+          if not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', version):
+              raise SystemExit('The package version must use major.minor.patch.')
+          if os.environ['RELEASE_TAG'] != f'v{version}':
+              raise SystemExit('The pushed tag must match the package version.')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'version={version}\n')
+          PY
+      - name: Install locked build tools
+        run: |
+          python -m pip install poetry==2.5.1
+          poetry install --no-interaction
+          poetry check --lock
+      - name: Check and test the release
+        run: |
+          poetry run ruff format --check .
+          poetry run ruff check .
+          poetry run mypy src/rekor_monitor_af4074 main.py
+          poetry run bandit -c pyproject.toml -r .
+          poetry run pytest
+      - name: Build wheel and source distribution
+        run: poetry build
+      - name: Install the wheel in a runtime-only environment
+        run: |
+          python -m venv --without-pip .runtime
+          python -m pip --python .runtime/bin/python install dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$GITHUB_WORKSPACE/.runtime/bin/rekor-monitor" --help
+          "$GITHUB_WORKSPACE/.runtime/bin/python" -m rekor_monitor_af4074 --help
+      - name: Generate CycloneDX SBOM
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          poetry run cyclonedx-py environment .runtime/bin/python \
+            --pyproject pyproject.toml --mc-type library --spec-version 1.6 \
+            --output-format JSON --validate \
+            --output-file "dist/rekor-monitor-af4074-${RELEASE_VERSION}.cdx.json"
+      - name: Upload release files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-${{ steps.version.outputs.version }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Attest and publish
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Download tested release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-${{ needs.build.outputs.version }}
+          path: dist
+      - name: Attest the wheel SBOM
+        id: sbom
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*.whl
+          sbom-path: dist/rekor-monitor-af4074-${{ needs.build.outputs.version }}.cdx.json
+      - name: Save bundle and checksums
+        env:
+          BUNDLE_PATH: ${{ steps.sbom.outputs.bundle-path }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          cp "$BUNDLE_PATH" "dist/rekor-monitor-af4074-${RELEASE_VERSION}.sigstore.json"
+          cd dist
+          sha256sum -- *.whl *.tar.gz *.cdx.json *.sigstore.json > SHA256SUMS
+      - name: Upload SBOM and attestation bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-attestation-${{ needs.build.outputs.version }}
+          path: |
+            dist/*.cdx.json
+            dist/*.sigstore.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          cat > release-notes.txt <<'NOTES'
+          The tag-triggered CD workflow built and tested this release.
+          Assets include the wheel, source distribution, runtime CycloneDX SBOM, signed SBOM attestation bundle, and checksums.
+          The SBOM records the dependencies installed in the Ubuntu / Python 3.14 verification environment.
+          See docs/automation.md in the tagged source for attestation verification instructions.
+          NOTES
+          gh release create "$RELEASE_TAG" dist/* \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --target "$GITHUB_SHA" \
+            --title "Rekor monitor $RELEASE_VERSION" --notes-file release-notes.txt
