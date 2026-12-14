@@ -2,6 +2,7 @@
 
 [![Build status](https://github.com/ahamedfo/SSCS_Assignment-1/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ahamedfo/SSCS_Assignment-1/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ahamedfo/SSCS_Assignment-1/badge)](https://scorecard.dev/viewer/?uri=github.com/ahamedfo/SSCS_Assignment-1)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18160/badge)](https://www.bestpractices.dev/projects/18160)
 
 Ahamed Fofana, NYU NetID af4074.
 CS-GY 9223, Fall 2026.

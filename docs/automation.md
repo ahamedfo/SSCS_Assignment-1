@@ -59,5 +59,5 @@ A successful attestation check establishes the artifact digest and workflow iden
 The build badge follows the CI result on main.
 `.github/workflows/scorecard.yml` publishes OpenSSF Scorecard results on main updates and weekly.
 The Scorecard badge reads the latest result from the official API.
-The Best Practices badge reads the repository's self-assessment record from the OpenSSF badge service.
+The Best Practices badge reads the repository's [self-assessment record](https://www.bestpractices.dev/projects/18160) from the OpenSSF badge service.
 Its displayed status reflects that record, including unmet or unanswered criteria.
